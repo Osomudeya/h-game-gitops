@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backend-smoke-test
+  namespace: h-game
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  template:
+    spec:
+      containers:
+      - name: test
+        image: curlimages/curl:latest
+        command:
+        - sh
+        - -c
+        - |
+          for i in $(seq 1 10); do
+            if curl -f http://backend:3001/health; then
+              echo "Health check passed"
+              exit 0
+            fi
+            echo "Attempt $i failed, retrying..."
+            sleep 5
+          done
+          exit 1
+      restartPolicy: Never
+  backoffLimit: 1

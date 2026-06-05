@@ -1,0 +1,45 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: h-game-dev
+
+resources:
+- ../../base/backend
+- ../../base/frontend
+- ../../base/database
+- ../../base/redis
+
+images:
+- name: h-game-backend
+  newName: YOUR_ECR_REGISTRY/h-game-backend
+  newTag: latest
+- name: h-game-frontend
+  newName: YOUR_ECR_REGISTRY/h-game-frontend
+  newTag: latest
+
+patches:
+- target:
+    kind: Deployment
+    name: backend
+  patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 1
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: LOG_LEVEL
+        value: debug
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/cpu
+      value: 100m
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/memory
+      value: 128Mi
+- target:
+    kind: Deployment
+    name: frontend
+  patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 1
