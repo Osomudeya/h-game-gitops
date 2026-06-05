@@ -22,9 +22,40 @@ Then follow [SETUP.md](SETUP.md) before applying ArgoCD Applications.
 ## Structure
 
 ```
-base/           # Shared manifests (backend, frontend, database, redis)
-overlays/       # dev, staging, production Kustomize overlays
-argocd/         # ArgoCD Application definitions
+h-game-gitops/
+├── README.md
+├── SETUP.md
+├── base/
+│   ├── backend/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   ├── smoke-test-hook.yaml
+│   │   └── kustomization.yaml
+│   ├── frontend/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── kustomization.yaml
+│   ├── database/
+│   │   ├── statefulset.yaml
+│   │   ├── service.yaml
+│   │   ├── migration-hook.yaml
+│   │   └── kustomization.yaml
+│   └── redis/
+│       ├── deployment.yaml
+│       ├── service.yaml
+│       └── kustomization.yaml
+├── overlays/
+│   ├── dev/
+│   │   ├── kustomization.yaml
+│   │   └── deployment-annotations.yaml
+│   ├── staging/
+│   │   └── kustomization.yaml
+│   └── production/
+│       └── kustomization.yaml
+└── argocd/applications/
+    ├── backend-dev.yaml
+    ├── backend-staging.yaml
+    └── backend-production.yaml
 ```
 
 ## Two-repo model
